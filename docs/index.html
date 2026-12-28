@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>C드라이브 정리 가이드</title>
+<meta name="description" content="윈도우 11 C드라이브 정리 도구 CDriveCleaner의 실행 가이드">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--ink:light-dark(#17191c,#f1f2f4);--sub:light-dark(#555b63,#b4bac3);--line:light-dark(#d9dce0,#3a3f46);--soft:light-dark(#f4f5f6,#22262b);--link:light-dark(#0a58b0,#8cc0ff);--hero:light-dark(#ffcf40,#e0ae1c);--blue:#005fb8;--red:#c42b1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 12px}h2{font-size:clamp(23px,3vw,30px);line-height:1.25;margin:0 0 16px}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid light-dark(#80868e,#8b929b);background:var(--bg);cursor:pointer}
+button:disabled{opacity:.6;cursor:default}.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+pre{overflow-x:auto;margin:0;padding:14px;background:var(--soft);border-radius:6px;font:14px/1.6 Consolas,monospace;word-break:normal}code{font-family:Consolas,monospace}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--hero);color:#17191c}.hero :focus-visible{outline-color:#17191c}
+.top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.win{background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 14px 34px #0004}
+.win>div{padding:16px 20px}.win .h{background:var(--soft)}
+.free{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}.free b{font-size:26px}.free span{color:var(--sub);font-size:14px}
+.g{height:14px;border-radius:7px;background:light-dark(#d5d5d5,#454b53);overflow:hidden;margin-top:8px}.g i{display:block;height:100%;border-radius:7px;background:var(--blue);transition:width .7s}
+.it{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line);padding:5px 0}.it:first-child{border:0}
+.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}.it small{display:block;color:var(--sub);font-size:13px;line-height:1.35}
+.gb{display:flex;align-items:center;gap:5px;font-size:14px}.gb input{width:68px;height:36px;font-size:16px;text-align:right;padding:0 6px;border:1px solid light-dark(#80868e,#8b929b);border-radius:5px;background:var(--bg)}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft)}.f p{margin:0;flex:1 1 200px;font-size:14px}
+.disk{display:grid;gap:10px;margin-top:20px}.disk label{display:grid;gap:4px;font-weight:600}.disk input{height:44px;padding:0 10px;border:1px solid #17191c;border-radius:6px;background:#fff;color:#17191c;width:160px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.disk{grid-template-columns:1fr 1fr}.disk input{width:100%}}
+</style>
+<div class="band hero"><div class="in top">
+<div><h1>C드라이브 정리 가이드</h1>
+<p>ZIP을 풀고 <b>CDriveCleaner_실행.cmd</b>를 더블클릭하면 돼. 처음 한 번은 기본 체크 그대로 정리해도 괜찮아.</p>
+<p><a href="https://github.com/gloriouslegacy/CDriveCleaner/releases" style="color:inherit;font-weight:700">GitHub에서 ZIP 내려받기</a></p>
+<p>이 정리 화면은 연습용이야. 눌러도 PC에서는 아무것도 지워지지 않아. 용량은 예시니까, 검사에서 나온 숫자로 바꿔서 얼마나 확보되는지 봐.</p>
+<div class="disk"><label for="tot">C드라이브 전체 (GB)<input id="tot" type="number" inputmode="decimal" min="1" value="237"></label><label for="fr">지금 남은 공간 (GB)<input id="fr" type="number" inputmode="decimal" min="0" value="6"></label></div></div>
+<div class="win" aria-label="연습용 정리 화면"><div class="h"><div class="free"><b id="fv"></b><span id="tv"></span></div><div class="g"><i id="bar"></i></div></div>
+<div id="items"></div><div class="f"><p id="st" aria-live="polite"></p><button id="rs">처음으로</button><button id="go" class="pri"></button></div></div>
+</div></div>
+
+<style>
+.st{list-style:none;margin:0;padding:0;counter-reset:s}.st li{border-top:1px solid var(--line)}
+.st label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding:16px 0;cursor:pointer}.st input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--blue)}
+.st span span{color:var(--sub);display:block;max-width:68ch}.st input:checked+span b{text-decoration:line-through;text-decoration-thickness:1px}
+</style>
+<div class="band"><div class="in"><h2>처음 실행할 때 순서</h2><ol class="st" id="steps"></ol></div></div>
+
+<style>
+.soft{background:var(--soft)}.soft pre{background:var(--bg)}
+.op{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;padding:24px 0;border-top:1px solid var(--line);align-items:start}.op p{color:var(--sub);margin:0 0 8px}.op p b{color:var(--ink)}
+.cp{display:grid;gap:8px}.cp button{justify-self:start}.path{width:100%;height:44px;font-size:16px;padding:0 10px;border:1px solid light-dark(#80868e,#8b929b);border-radius:6px;background:var(--bg)}
+@media(max-width:720px){.op{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band soft"><div class="in"><h2>그래도 부족하면 큰 파일 탭부터</h2>
+<p>임시파일보다 훨씬 큰 항목이 따로 있는 경우가 많아. 아래는 도구가 대신 지우지 않는 것들이라 직접 해야 해.</p>
+<div class="op"><div><h3>WSL·Docker 가상 디스크 줄이기</h3><p>안에서 파일을 지워도 vhdx 파일은 저절로 줄지 않아. vhdx를 직접 삭제하면 안의 데이터가 모두 사라지니까, 아래처럼 압축만 해.</p><p><b>실행 중인 WSL과 컨테이너가 모두 꺼져.</b> 중요한 데이터는 백업하고, Docker Desktop을 종료한 뒤 관리자 PowerShell에서 실행해.</p>
+<label for="vp"><b>큰 파일 탭에 나온 vhdx 위치 붙여넣기</b></label><input class="path" id="vp" type="text" placeholder="C:\Users\...\ext4.vhdx" autocomplete="off" spellcheck="false"></div>
+<div class="cp"><pre id="vc"></pre><button data-c="vc">명령 복사</button></div></div>
+<div class="op"><div><h3>Docker 빌드 캐시</h3><p>먼저 사용량을 보고 빌드 캐시만 비워. 컨테이너와 볼륨은 그대로 남아. 이다음에 위의 압축을 해야 C드라이브 공간이 늘어나.</p></div><div class="cp"><pre id="dc">docker system df
+docker builder prune</pre><button data-c="dc">명령 복사</button></div></div>
+<div class="op"><div><h3>최대 절전 모드 파일 (hiberfil.sys)</h3><p>최대 절전 모드를 안 쓴다면 끌 수 있어. 빠른 시작도 같이 꺼져. 되돌리려면 <code>off</code>를 <code>on</code>으로 바꿔 실행해.</p></div><div class="cp"><pre id="hc">powercfg /hibernate off</pre><button data-c="hc">명령 복사</button></div></div>
+<div class="op"><div><h3>이전 윈도우 (Windows.old)</h3><p>지우면 이전 버전으로 되돌릴 수 없어.</p></div><p>설정 &gt; 시스템 &gt; 저장소 &gt; 임시 파일에서 <b>이전 Windows 설치</b>를 골라 제거해.</p></div>
+</div></div>
+
+<style>details{border-top:1px solid var(--line)}summary{padding:14px 0;font-weight:600;cursor:pointer;min-height:44px}details p{color:var(--sub);padding-bottom:6px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<div class="band"><div class="in two">
+<div><h2>주간 자동 정리</h2>
+<p>정리 탭에서 원하는 항목을 체크하고, <b>자동 정리</b> 탭에서 요일과 시각을 골라 켜.</p>
+<p>휴지통과 DISM은 자동 정리에서 항상 빠져. Chrome이나 Edge가 켜져 있으면 그 캐시는 건너뛰어.</p>
+<p>켜면 스크립트가 <code>C:\Program Files\CDriveCleaner</code>에 복사돼서, 내려받은 폴더를 지워도 계속 동작해. 최근 기록 10개도 그 안의 <code>logs</code> 폴더에 남아.</p>
+<p>완전히 없애려면 자동 정리 탭에서 <b>끄기</b>를 누르고, 그 폴더와 내려받은 폴더를 지우면 끝이야.</p></div>
+<div><h2>막혔을 때</h2>
+<details><summary>"Windows의 PC 보호" 창이 떠</summary><p>인터넷에서 받은 스크립트라서 나와. 추가 정보 &gt; 실행을 눌러. 그래도 막히면 ZIP을 우클릭하고 속성에서 <b>차단 해제</b>를 체크한 다음 압축을 다시 풀어.</p></details>
+<details><summary>눌러도 창이 안 열려</summary><p>스마트 앱 컨트롤이나 회사 보안 정책이 스크립트를 막았을 수 있어. 폴더에서 PowerShell을 열고 아래를 실행하면 오류 내용이 보여.</p><div class="cp"><pre id="ec">powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\CDriveCleaner.ps1</pre><button data-c="ec">명령 복사</button></div><p></p></details>
+<details><summary>윈도우 시스템 항목이 비활성화돼 있어</summary><p>관리자 승인을 거절한 상태야. 창을 닫고 다시 실행해서 승인 창에서 <b>예</b>를 눌러.</p></details>
+<details><summary>Edge를 닫았는데도 건너뛰어</summary><p>Edge는 창을 닫아도 뒤에서 돌 수 있어. 작업 관리자에서 Microsoft Edge를 끝내고 다시 정리해.</p></details>
+<details><summary>표시된 용량보다 적게 지워졌어</summary><p>실행 중인 프로그램이 쓰는 임시 폴더는 통째로 남겨 둬. 재부팅하고 바로 정리하면 더 지워져.</p></details>
+</div></div></div>
+
+<script>{
+const $=i=>document.getElementById(i),I=[['사용자 임시파일','최근 24시간 파일은 남김',4.2,1],['윈도우 시스템 임시파일','최근 24시간 파일은 남김',1.1,1],['업데이트 다운로드 캐시','필요하면 다시 받음',3.4,1],['전송 최적화 캐시','업데이트 조각',.8,1],['오류 보고서와 충돌 기록','',.3,1],['Chrome·Edge 캐시','로그인과 방문 기록은 유지',1.6,1],['이전 버전 구성 요소 (DISM)','10분 넘게 걸릴 수 있음',2,0],['휴지통','비우면 되돌릴 수 없음',5,0],['개발 캐시 (npm·Yarn·pip·Gradle)','다음 설치와 빌드 때 다시 다운로드',6.5,0]];
+$('items').innerHTML=I.map((x,i)=>`<div class="it"><input type="checkbox" id="k${i}" ${x[3]?'checked':''}><label for="k${i}">${x[0]}<small>${x[1]}</small></label><span class="gb"><input type="number" inputmode="decimal" min="0" step="0.1" id="s${i}" value="${x[2]}" aria-label="${x[0]} 용량 (GB)">GB</span></div>`).join('');
+let got=0;const n=i=>Math.max(0,parseFloat($(i).value)||0),f=x=>x.toFixed(1)+' GB';
+function draw(){const t=n('tot')||1,fr=Math.min(t,n('fr')+got),p=100*fr/t,s=I.reduce((a,_,i)=>a+($('k'+i).checked?n('s'+i):0),0);
+$('fv').textContent=f(fr)+' 남음';$('tv').textContent=`전체 ${f(t)} 중 ${(100-p).toFixed(0)}% 사용`;$('bar').style.width=100-p+'%';$('bar').style.background=p<10?'var(--red)':'var(--blue)';
+$('go').textContent=got?'정리 끝':`약 ${f(s)} 정리하기`;$('go').disabled=got>0||!s;$('rs').disabled=!got;
+$('st').textContent=got?`${f(got)} 정리했어. `+(p<10?'아직 10%가 안 돼. 큰 파일 탭도 확인해.':'여유 공간이 10%를 넘었어.'):'항목을 켜고 끄면서 확인해봐.'}
+$('go').onclick=()=>{got=I.reduce((a,_,i)=>a+($('k'+i).checked?n('s'+i):0),0);draw()};$('rs').onclick=()=>{got=0;draw()};
+$('items').oninput=$('tot').oninput=$('fr').oninput=()=>{got=0;draw()};draw();
+const S=[['ZIP 압축 풀기','ZIP 안에서 바로 실행하면 안 돼. 우클릭해서 "압축 풀기"로 먼저 풀어.'],['작업 저장하고 Chrome과 Edge 닫기','브라우저가 켜져 있으면 캐시 정리를 건너뛰어. 프로그램 설치 중이면 끝난 뒤에 해.'],['CDriveCleaner_실행.cmd 더블클릭','관리자 승인 창이 나오면 "예"를 눌러. PowerShell 창이 잠깐 보였다 사라지는 건 정상이야.'],['검사가 끝나면 용량 확인','항목마다 지울 수 있는 크기가 나와. 이때까지는 아무것도 지우지 않아.'],['정리하기 누르고 목록 확인','확인 창에 나온 항목은 휴지통을 거치지 않고 영구 삭제돼. 맞으면 확인을 눌러.'],['부족하면 휴지통, DISM, 개발 캐시 추가','휴지통은 열어서 살릴 파일이 없는지 먼저 봐. DISM은 시작하면 멈출 수 없으니 시간 있을 때 해.']];
+let d=[];try{d=JSON.parse(localStorage.cdc||'[]')}catch(e){}
+$('steps').innerHTML=S.map((x,i)=>`<li><label><input type="checkbox" id="p${i}" ${d[i]?'checked':''}><span><b>${x[0]}</b><span>${x[1]}</span></span></label></li>`).join('');
+$('steps').onchange=()=>{try{localStorage.cdc=JSON.stringify(S.map((_,i)=>$('p'+i).checked))}catch(e){}};
+function v(){const p=$('vp').value.trim().replace(/["\r\n]/g,'')||'여기에 vhdx 위치';$('vc').textContent=`wsl --shutdown\ndiskpart\n\n# DISKPART> 가 나오면 한 줄씩 입력\nselect vdisk file="${p}"\nattach vdisk readonly\ncompact vdisk\ndetach vdisk\nexit`}
+$('vp').oninput=v;v();
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent='복사했어'}catch(e){getSelection().selectAllChildren($(b.dataset.c));b.textContent='선택됨, Ctrl+C로 복사'}setTimeout(()=>b.textContent='명령 복사',2000)});
+}</script>
+</body></html>
